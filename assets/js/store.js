@@ -20,7 +20,6 @@
 
   var MIGRACIONES = {
     1: function (d) {
-      d.favoritos = Array.isArray(d.favoritos) ? d.favoritos.filter(function (x) { return typeof x === 'string'; }) : [];
       d.seq = typeof d.seq === 'number' && d.seq > 0 ? d.seq : d.pets.length + d.citas.length + 1;
       d.pets.forEach(function (p) {
         if (!P.TAMANOS || !P.TAMANOS[p.tamano]) p.tamano = 'mediano';
@@ -33,6 +32,14 @@
   function vacio() { return { esquema: ESQUEMA, user: null, owner: null, pets: [], citas: [], favoritos: [], seq: 1 }; }
 
   function estructuraValida(d) { return !!d && typeof d === 'object' && Array.isArray(d.pets) && Array.isArray(d.citas); }
+
+  function normalizarFavoritos(d) {
+    var favoritos = Array.isArray(d.favoritos) ? d.favoritos : null;
+    var validos = favoritos ? favoritos.filter(function (id) { return typeof id === 'string'; }) : [];
+    if (favoritos && favoritos.length === validos.length) return false;
+    d.favoritos = validos;
+    return true;
+  }
 
   /* Guarda una copia del texto dañado para no perderlo y poder revisarlo */
   function respaldar(raw, motivo) {
@@ -71,9 +78,11 @@
     try { d = JSON.parse(raw); } catch (e) { respaldar(raw, 'JSON inválido'); limpiar(desde); return memoria || vacio(); }
     if (!estructuraValida(d)) { respaldar(raw, 'estructura incompleta'); limpiar(desde); return memoria || vacio(); }
 
-    if (migrar(d) || desde !== KEY) {
-      guardar(d);
-      if (desde !== KEY) limpiar(desde); // la clave antigua ya quedó copiada en la nueva
+    var migrado = migrar(d);
+    // También repara registros que ya tienen la versión actual.
+    var normalizado = d.esquema === ESQUEMA && normalizarFavoritos(d);
+    if (migrado || normalizado || desde !== KEY) {
+      if (guardar(d) && desde !== KEY) limpiar(desde);
     }
     return d;
   }
@@ -82,7 +91,10 @@
 
   function guardar(d) {
     memoria = d;
-    try { window.localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* se queda en memoria */ }
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(d));
+      return true;
+    } catch (e) { return false; /* se queda en memoria */ }
   }
 
   function nuevoId(d, pref) { var id = pref + '-' + Date.now().toString(36) + '-' + (d.seq++); return id; }
@@ -202,7 +214,6 @@
     },
 
     /* ---------- Favoritos (HU-02) ---------- */
-    // Desde HU-05 la migración garantiza que 'favoritos' siempre existe
     favoritos: function () { return leer().favoritos.slice(); },
     esFavorito: function (servicioId) { return leer().favoritos.indexOf(servicioId) >= 0; },
     /** Marca o desmarca un servicio. Devuelve true si quedó como favorito. */
