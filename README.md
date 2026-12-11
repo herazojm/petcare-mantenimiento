@@ -72,8 +72,12 @@ Los datos del navegador se guardan en `localStorage` bajo la clave `petcare:dato
 | 1 | Datos originales (clave `petcare:v1`, sin versión) | — |
 | 2 | Agrega `favoritos` (HU-02) y el campo `esquema` | Copia de `petcare:v1` a `petcare:datos`, crea `favoritos: []` y corrige valores faltantes |
 
+Al cargar datos v2, PetCare repara el campo `favoritos` si falta o es inválido. Conserva los identificadores que son cadenas y deja intactos los demás campos. Al migrar desde v1, solo elimina la clave antigua después de guardar la copia en v2.
+
 Si los datos guardados están dañados, se guarda una copia en `petcare:respaldo-<fecha>` y el sitio arranca limpio sin romperse.
 Para un cambio futuro: subir `ESQUEMA` en `assets/js/store.js` y agregar la función `MIGRACIONES[2]`.
+
+Pruebas de regresión del almacenamiento (Node.js 20 o superior): `node --test tests/store.test.cjs`.
 
 ## Privacidad
 
