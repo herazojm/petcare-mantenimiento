@@ -41,7 +41,7 @@ Este repositorio se usa en el módulo **Mantenimiento de Software** (Actividad 4
     ├── img/favicon.svg
     └── js/
         ├── config.js           ← enlaces del video, del repo y de Figma
-        ├── icons.js, illustrations.js, data.js, store.js, components.js
+        ├── icons.js, illustrations.js, data.js, storage.js, store.js, components.js
         └── pages/              ← un script por página
 ```
 
@@ -75,7 +75,9 @@ Los datos del navegador se guardan en `localStorage` bajo la clave `petcare:dato
 Al cargar datos v2, PetCare repara el campo `favoritos` si falta o es inválido. Conserva los identificadores que son cadenas y deja intactos los demás campos. Al migrar desde v1, solo elimina la clave antigua después de guardar la copia en v2.
 
 Si los datos guardados están dañados, se guarda una copia en `petcare:respaldo-<fecha>` y el sitio arranca limpio sin romperse.
-Para un cambio futuro: subir `ESQUEMA` en `assets/js/store.js` y agregar la función `MIGRACIONES[2]`.
+`storage.js` gestiona la persistencia, el respaldo y las migraciones. `store.js` usa ese módulo para las operaciones de la aplicación. Las páginas cargan `storage.js` antes de `store.js`.
+
+Para un cambio futuro: subir `ESQUEMA` en `assets/js/storage.js` y agregar la función `MIGRACIONES[2]`.
 
 Pruebas de regresión del almacenamiento (Node.js 20 o superior): `node --test tests/store.test.cjs`.
 
