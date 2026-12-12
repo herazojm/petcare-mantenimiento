@@ -37,7 +37,7 @@ async function main() {
     await page.reload();
     const favorite = page.locator('#lista-favoritos ' + favorito);
     await favorite.waitFor();
-    await page.locator('#favoritos').screenshot({ path: screenshotDir + '/01-favoritos.png' });
+    await page.locator('#favoritos').screenshot({ path: screenshotDir + '/01-favoritos.jpg', type: 'jpeg', quality: 51 });
     await favorite.click();
     await favorite.waitFor({ state: 'detached' });
     await page.reload();
@@ -61,7 +61,7 @@ async function main() {
     await page.locator('#confirmacion').filter({ hasText: 'Consulta veterinaria' }).waitFor();
     const id = new URL(page.url()).searchParams.get('id');
     assert.ok(id);
-    await page.locator('#confirmacion').screenshot({ path: screenshotDir + '/02-cita-confirmada.png' });
+    await page.locator('#confirmacion').screenshot({ path: screenshotDir + '/02-cita-confirmada.jpg', type: 'jpeg', quality: 51 });
     await page.goto(origin + '/mi-cuenta.html#citas');
     await page.reload();
     await page.locator('#lista-citas [data-cancelar="' + id + '"]').click();

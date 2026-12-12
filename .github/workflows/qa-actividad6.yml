@@ -21,6 +21,16 @@ jobs:
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 &
           node tests/validacion-actividad6.cjs
+      - name: Exportar las dos capturas del taller
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          for (const file of fs.readdirSync('evidencias-navegador').sort()) {
+            const data = fs.readFileSync('evidencias-navegador/' + file).toString('base64');
+            const parts = data.match(/.{1,480}/g) || [];
+            parts.forEach((part, index) => console.log('PETCARE_CAPTURE ' + file + ' ' + index + '/' + parts.length + ' ' + part));
+          }
+          NODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
