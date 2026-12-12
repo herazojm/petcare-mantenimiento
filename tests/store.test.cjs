@@ -4,6 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
+const storageSource = fs.readFileSync(path.join(__dirname, '../assets/js/storage.js'), 'utf8');
 const source = fs.readFileSync(process.env.PETCARE_STORE_TEST_SOURCE || path.join(__dirname, '../assets/js/store.js'), 'utf8');
 const currentKey = 'petcare:datos';
 const legacyKey = 'petcare:v1';
@@ -37,7 +38,9 @@ function preparar(clave, raw) {
           removeItem: (key) => datos.delete(key)
         }
       };
-      vm.runInNewContext(source, { window }, { filename: 'store.js' });
+      const context = vm.createContext({ window });
+      vm.runInContext(storageSource, context, { filename: 'storage.js' });
+      vm.runInContext(source, context, { filename: 'store.js' });
       return window.PC.store;
     },
     guardado: () => JSON.parse(datos.get(currentKey))
