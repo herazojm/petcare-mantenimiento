@@ -1,0 +1,29 @@
+name: Validación de navegador · Actividad 6
+on:
+  push:
+    branches: [qa/actividad-6-navegador]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Regresión del almacenamiento
+        run: node --test tests/store.test.cjs
+      - name: Preparar Chromium
+        run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
+      - name: Probar PetCare
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          node tests/validacion-actividad6.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencias-petcare-actividad6
+          path: evidencias-navegador/
+          if-no-files-found: ignore
